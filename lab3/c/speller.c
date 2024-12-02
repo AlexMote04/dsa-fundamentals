@@ -19,59 +19,61 @@
 /* reading words from a file **************************************************/
 
 #define WORD_SIZE (50)
-static int line_count= 0, first_word_on_line= true;
-static void init_get_next_lower_word (void) 
+static int line_count = 0, first_word_on_line = true;
+static void init_get_next_lower_word(void)
 {
-  line_count= 0;
-  first_word_on_line= true;
+  line_count = 0;
+  first_word_on_line = true;
 }
-static char *get_next_lower_word(FILE *source) 
+static char *get_next_lower_word(FILE *source)
 {
   /* reads next word from source.
    * A word consists of a sequence of alphabetic characters.
    * Returns the word, or NULL if no further words can be found.
    * Converts upper-case letters to lower-case.
    */
-  static char word [WORD_SIZE];
+  static char word[WORD_SIZE];
   char ch;
-  int done= false, word_len= 0;
+  int done = false, word_len = 0;
   // on seeing a '\n', need to increment line_count at the *next* word,
   // even if the '\n' terminated *this* word,
   // so that line-numbers are reported correctly
-  while (!done && fscanf (source, "%c", &ch)==1) 
+  while (!done && fscanf(source, "%c", &ch) == 1)
   {
-    if(word_len >= WORD_SIZE){
+    if (word_len >= WORD_SIZE)
+    {
       fprintf(stderr,
               "Cannot handle words longer than %d characters",
-              WORD_SIZE-1);
+              WORD_SIZE - 1);
       exit(4);
     }
-    if (isalpha (ch)) 
-    {   // || ch=='-') ?  
-        if (first_word_on_line) 
-        {
-	  line_count++; first_word_on_line= false;
-        }
-        word[word_len++]= tolower(ch);
-    }
-      else 
-    { // non-alphabetic
-      if (word_len > 0) 
-      { // non-alphabetic terminates the word
-	word[word_len]= 0;
-	done= true ;
+    if (isalpha(ch))
+    { // || ch=='-') ?
+      if (first_word_on_line)
+      {
+        line_count++;
+        first_word_on_line = false;
       }
-      if (ch == '\n') 
-      { // Can't just add one to line count,
-	                // since last word on line might be reported
-	if (first_word_on_line) // already seen one '\n'	 
-        {  
+      word[word_len++] = tolower(ch);
+    }
+    else
+    { // non-alphabetic
+      if (word_len > 0)
+      { // non-alphabetic terminates the word
+        word[word_len] = 0;
+        done = true;
+      }
+      if (ch == '\n')
+      {                         // Can't just add one to line count,
+                                // since last word on line might be reported
+        if (first_word_on_line) // already seen one '\n'
+        {
           line_count++;
         }
-	first_word_on_line= true;
+        first_word_on_line = true;
       }
     }
-  } //while
+  } // while
   if (word_len)
   {
     return word;
@@ -84,14 +86,14 @@ static char *get_next_lower_word(FILE *source)
 
 /* program parameters *********************************************************/
 
-int mode= 0;
+int mode = 0;
 int verbose = 0;
-char* prog_name = 0;
+char *prog_name = 0;
 static char *dict_file_name;
 static char *file_name;
 static int init_size = DEFAULT_SIZE;
 
-static void usage() 
+static void usage()
 { // reports the usage of the program
   fprintf(stderr,
           "Usage: %s [-d dictionary] [-s dict_init_size] [-m mode] [-v] [-h] text_file\n",
@@ -104,49 +106,49 @@ static void usage()
   exit(1);
 }
 
-static int process_args (int argc, char *argv[]) 
+static int process_args(int argc, char *argv[])
 { /* Processes all command line arguments using getopt.
    * (modified version of the code given in the man page)
    */
   if (argc < 2)
-    usage ();
-  while (1) 
+    usage();
+  while (1)
   {
-    int c= getopt (argc, argv, "s:d:m:vh");
+    int c = getopt(argc, argv, "s:d:m:vh");
     if (c == -1)
-    {  
+    {
       break;
     }
-    switch (c) 
+    switch (c)
     {
     case 's': // set init size to arg
-      init_size= atoi (optarg);
+      init_size = atoi(optarg);
       break;
     case 'd': // dictionary name given
-      check ((dict_file_name= strdup(optarg)));
+      check((dict_file_name = strdup(optarg)));
       break;
     case 'm': // algorithm mode given
-      mode= atoi(optarg);
+      mode = atoi(optarg);
       break;
     case 'v':
       verbose++; // multiple -v args will increase this
       break;
     case 'h': // Help!
-      usage ();
+      usage();
       break;
     default: // report error
-      printf ("didn't expect program parameter %c [0%o]\n", c, c);
-      usage ();
+      printf("didn't expect program parameter %c [0%o]\n", c, c);
+      usage();
     }
   }
   /* All being well we've only the file name left.
      We'll ignore any other args
    */
-  if (optind < argc) 
+  if (optind < argc)
   {
-    file_name= argv[optind];
+    file_name = argv[optind];
   }
-  else 
+  else
   { // no file name given
     usage();
   }
@@ -155,10 +157,10 @@ static int process_args (int argc, char *argv[])
 
 /******************************************************************************/
 
-static FILE *open_file (char *file_name) 
+static FILE *open_file(char *file_name)
 {
-  FILE *text_file= fopen (file_name, "r");
-  if (text_file == NULL) 
+  FILE *text_file = fopen(file_name, "r");
+  if (text_file == NULL)
   {
     fprintf(stderr, "%s: Can't open %s\n", prog_name, file_name);
     exit(3);
@@ -166,68 +168,68 @@ static FILE *open_file (char *file_name)
   return text_file;
 }
 
-int main (int argc, char *argv[]) 
+int main(int argc, char *argv[])
 {
   Set words;
   FILE *dict_file, *text_file;
-  int word_count= 0;
+  int word_count = 0;
   char *word;
 
-  prog_name= argv[0];
-  dict_file_name= DEFAULT_DICT_FILE;
-  process_args (argc, argv);
+  prog_name = argv[0];
+  dict_file_name = DEFAULT_DICT_FILE;
+  process_args(argc, argv);
 
-  if (verbose > 0) 
+  if (verbose > 0)
   {
-    fprintf (stderr,"Using dictionary `%s'\n", dict_file_name);
-    fprintf (stderr,"Checking text file `%s'\n", file_name);
-    fprintf (stderr,"Using mode %d\n", mode);
+    fprintf(stderr, "Using dictionary `%s'\n", dict_file_name);
+    fprintf(stderr, "Checking text file `%s'\n", file_name);
+    fprintf(stderr, "Using mode %d\n", mode);
   }
 
-  dict_file= open_file (dict_file_name);
-  text_file= open_file (file_name);
+  dict_file = open_file(dict_file_name);
+  text_file = open_file(file_name);
 
   words = initialize_set(init_size);
 
   if (verbose > 0)
   {
-      fprintf (stderr, "Reading dictionary\n");
+    fprintf(stderr, "Reading dictionary\n");
   }
 
-  init_get_next_lower_word ();
-  while ((word= get_next_lower_word (dict_file))) 
+  init_get_next_lower_word();
+  while ((word = get_next_lower_word(dict_file)))
   {
-    words = insert (word, words);
+    words = insert(word, words);
     word_count++;
-    if ((verbose > 0) && (word_count % 100 == 0)) 
+    if ((verbose > 0) && (word_count % 100 == 0))
     {
-      fprintf (stderr,".");
-      fflush (stderr);
+      fprintf(stderr, ".");
+      fflush(stderr);
     }
   }
 
   if (verbose > 0)
   {
-     fprintf (stderr,"\nDictionary read\n");
+    fprintf(stderr, "\nDictionary read\n");
   }
-  if (verbose > 1) 
+  if (verbose > 1)
   { // call with option -vv to get this
     if (verbose > 2)
     { // call with option -vvv to get this
-      print_set (words);
+      print_set(words);
     }
-   }
+  }
   printf("Spellchecking:\n");
- 
-  init_get_next_lower_word ();
-  while ((word= get_next_lower_word (text_file))) 
+
+  init_get_next_lower_word();
+  while ((word = get_next_lower_word(text_file)))
   {
-    if (!find(word,words))
-      printf ("%d: %s\n", line_count, word);
+    if (!find(word, words))
+      printf("%d: %s\n", line_count, word);
   }
 
-  printf ("Usage statistics:\n");
-  print_stats (words);
+  printf("Usage statistics:\n");
+  print_stats(words);
 
   // Now tidy everything up
   tidy(words);
