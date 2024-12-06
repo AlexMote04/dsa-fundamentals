@@ -14,7 +14,7 @@
 
 // Set up default values
 #define DEFAULT_DICT_FILE ("sample-dictionary")
-#define DEFAULT_SIZE 509
+#define DEFAULT_SIZE 501
 
 /* reading words from a file **************************************************/
 

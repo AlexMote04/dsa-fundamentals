@@ -41,6 +41,9 @@ struct hashset *initialize_set(int size)
     return NULL;
   }
 
+  // Ensure table size is prime
+  size = !isPrime(size) ? nextPrime(size) : size;
+
   // Allocate memory for the cells
   set->cells = malloc(size * sizeof(cell));
   if (set->cells == NULL)
@@ -110,16 +113,18 @@ unsigned long h1(unsigned char *str)
   return hash;
 }
 
-unsigned long h2(unsigned char *str)
+unsigned long h2(unsigned char *str, int table_size)
 {
-  // Modification of djb2 using different primes
-  unsigned long hash = 19;
+  unsigned long hash = 0;
   int c;
-  while (c = *str++)
+
+  while ((c = *str++))
   {
-    hash = ((hash << 4) + hash) + c;
+    hash = c + (hash << 6) + (hash << 16) - hash;
   }
-  return 1 + (hash % 97);
+
+  // Ensure the step size is non-zero
+  return 1 + (hash % (table_size - 1));
 }
 
 struct hashset *insert(Value_Type value, struct hashset *set)
@@ -144,7 +149,7 @@ struct hashset *insert(Value_Type value, struct hashset *set)
     {
       if (set->cells[i].state == in_use)
       {
-        insert(set->cells[i].element, new_set);
+        new_set = insert(set->cells[i].element, new_set);
       }
     }
 
@@ -169,7 +174,7 @@ struct hashset *insert(Value_Type value, struct hashset *set)
     set->collision++;
 
     // Use double hashing
-    unsigned long index2 = h2(value);
+    unsigned long index2 = h2(value, set->size);
 
     for (int i = 1; set->cells[index].state == in_use; i++)
     {
@@ -218,9 +223,9 @@ bool find(Value_Type value, struct hashset *set)
   set->collision++;
 
   // Use double hashing
-  unsigned long index2 = h2(value);
+  unsigned long index2 = h2(value, set->size);
 
-  for (int i = 1; set->cells[index].state == in_use; i++)
+  for (int i = 1; i < set->size && set->cells[index].state == in_use; i++)
   {
     // Check for duplicates
     if (!strcmp(set->cells[index].element, value))

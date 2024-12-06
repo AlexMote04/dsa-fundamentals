@@ -53,7 +53,7 @@ int size(struct hashset *);
 
 unsigned long h1(unsigned char *str);
 
-unsigned long h2(unsigned char *str);
+unsigned long h2(unsigned char *str, int table_size);
 
 struct hashset *insert(Value_Type, struct hashset *);
 

@@ -13,7 +13,8 @@ struct bstree
   struct bstree *right;
   int height;
 
-  int comparisons;
+  int insert_comparisons;
+  int find_comparisons;
   int inserts;
   int finds;
 };
@@ -21,11 +22,25 @@ struct bstree
 struct bstree *initialize_set(int size);
 void tidy(struct bstree *);
 
+int max(int num1, int num2);
+
+int get_balance(struct bstree *tree);
+
+struct bstree *right_rotate(struct bstree *tree);
+
+struct bstree *left_rotate(struct bstree *tree);
+
 int size(struct bstree *);
 
 int height(struct bstree *);
 
 int total_comparisons(struct bstree *);
+
+int get_find_comparisons(struct bstree *tree);
+
+int get_insert_comparisons(struct bstree *tree);
+
+void in_order_print(struct bstree *tree);
 
 struct bstree *insert(Value_Type value, struct bstree *set);
 
