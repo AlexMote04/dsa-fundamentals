@@ -20,13 +20,12 @@ class enum_knapsack(knapsack):
         best_value = 0 # total value packed in the best solution
         
         while (not self.next_binary(solution, self.Nitems)):
-            # ADD CODE IN HERE TO KEEP TRACK OF FRACTION OF ENUMERATION DONE
             
             # calculates the value and weight and feasibility
             infeasible = self.check_evaluate_and_print_sol(solution)
             # ADD CODE IN HERE TO KEEP TRACK OF BEST SOLUTION FOUND
+        return best_solution
             
-        # ADD CODE TO PRINT OUT BEST SOLUTION
             
     def next_binary(self, sol, Nitems):
         # Called with a "binary" vector of length Nitmes, this
@@ -50,5 +49,7 @@ class enum_knapsack(knapsack):
 
 knapsk = enum_knapsack(sys.argv[1])
 knapsk.print_instance()
-knapsk.enumerate()
+solution = knapsk.enumerate()
 
+print("Finished.\nPack the following items for optimal")
+knapsk.check_evaluate_and_print_sol(solution)
