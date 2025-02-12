@@ -42,5 +42,5 @@ class dp(knapsack):
         
         
 knapsk = dp(sys.argv[1])
-solution = knapsk.DP(solution);
+solution = knapsk.DP()
 knapsk.check_evaluate_and_print_sol(solution)
