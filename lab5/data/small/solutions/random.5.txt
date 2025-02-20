@@ -1,0 +1,2 @@
+Pack items: 1 3 4 5 
+value=94 weight=20 <= Capacity=20: Feasible

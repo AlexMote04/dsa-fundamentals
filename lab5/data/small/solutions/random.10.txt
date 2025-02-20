@@ -1,0 +1,2 @@
+Pack items: 7 
+value=234 weight=100 <= Capacity=100: Feasible
